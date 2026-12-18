@@ -15,3 +15,8 @@ property, the strategies, and the runner's workload value. -/
 /-- The ETNA runner: `lake exe etna IFC active <property|all> <strategy> [options]`. -/
 @[default_target] lean_exe etna where
   root := `Main
+
+/-- The correctness proofs about the correct rule table (`Lib/`). The `Axioms.lean` file is not
+built; `lake lean EtnaLean/IFC/Lib/Axioms.lean` prints the axioms. -/
+@[default_target] lean_lib IFCProofs where
+  roots := #[`EtnaLean.IFC.Lib.Lattice, `EtnaLean.IFC.Lib.Lists, `EtnaLean.IFC.Lib.Mem, `EtnaLean.IFC.Lib.Indist]
