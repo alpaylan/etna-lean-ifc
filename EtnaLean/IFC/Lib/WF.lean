@@ -126,43 +126,43 @@ theorem reach_pc_step {l : Label} {im : imem} {μ : memory} {s : List StackFrame
 
 /-! ## Preservation -/
 
-theorem Step.wf {st st' : SState} (hs : Step st st') (h : WF st) : WF st' := by
+theorem Step.wf {i : Instr} {st st' : SState} (hs : Step i st st') (h : WF st) : WF st' := by
   cases hs with
-  | lab hi h1 h2 =>
+  | lab h1 h2 =>
     exact h.of_reach fun l b hb => Or.inl (reach_update_step h2 id
       (fun _ _ hp => absurd hp not_ptrTo_lab) b hb)
-  | pcLab hi h1 =>
+  | pcLab h1 =>
     exact h.of_reach fun l b hb => Or.inl (reach_update_step h1 id
       (fun _ _ hp => absurd hp not_ptrTo_lab) b hb)
-  | mLab hi h1 h2 h3 =>
+  | mLab h1 h2 h3 =>
     exact h.of_reach fun l b hb => Or.inl (reach_update_step h3 id
       (fun _ _ hp => absurd hp not_ptrTo_lab) b hb)
-  | putLab hi h1 =>
+  | putLab h1 =>
     exact h.of_reach fun l b hb => Or.inl (reach_update_step h1 id
       (fun _ _ hp => absurd hp not_ptrTo_lab) b hb)
-  | put hi h1 =>
+  | put h1 =>
     exact h.of_reach fun l b hb => Or.inl (reach_update_step h1 id
       (fun _ _ hp => absurd hp not_ptrTo_int) b hb)
-  | mSize hi h1 h2 h3 h4 =>
+  | mSize h1 h2 h3 h4 =>
     exact h.of_reach fun l b hb => Or.inl (reach_update_step h4
       (fun hl => flows_of_join_left hl) (fun _ _ hp => absurd hp not_ptrTo_int) b hb)
-  | pGetOff hi h1 h2 =>
+  | pGetOff h1 h2 =>
     exact h.of_reach fun l b hb => Or.inl (reach_update_step h2 id
       (fun _ _ hp => absurd hp not_ptrTo_int) b hb)
-  | binOp hi h1 h2 h3 h4 =>
+  | binOp h1 h2 h3 h4 =>
     rename_i v _
     exact h.of_reach fun l b hb => Or.inl (reach_update_step h4 id (fun _ _ hp => by
       obtain ⟨i, l', he, -⟩ := hp
       cases he
       exact absurd rfl (eval_binop_not_ptr h3 _)) b hb)
-  | mov hi h1 h2 =>
+  | mov h1 h2 =>
     exact h.of_reach fun l b hb => Or.inl (reach_update_step h2 id
       (fun hl _ hp => reach_root_reg hl (mem_of_registerContent h1) hp) b hb)
-  | pSetOff hi h1 h2 h3 =>
+  | pSetOff h1 h2 h3 =>
     exact h.of_reach fun l b hb => Or.inl (reach_update_step h3 id (fun hl b hp => by
       obtain ⟨rfl, hK⟩ := ptrTo_inv hp
       exact reach_root_reg hl (mem_of_registerContent h1) ⟨_, _, rfl, flows_of_join_left hK⟩) b hb)
-  | load hi h1 h2 h3 h4 =>
+  | load h1 h2 h3 h4 =>
     rename_i im μ s r j LPC r1 r2 p K v Ll C r'
     obtain ⟨fp, addr⟩ := p
     obtain ⟨lab, data, hf, hn⟩ := load_some h2
@@ -177,13 +177,13 @@ theorem Step.wf {st st' : SState} (hs : Step st st') (h : WF st) : WF st' := by
         have hC := flows_of_join_right (flows_of_join_right hl)
         have hroot : Reach l (St im μ (.ST s) r (PAtm j LPC)) fp := reach_root_reg hLPC (mem_of_registerContent h1) ⟨addr, K, rfl, hK⟩
         exact Reach.step hroot ⟨C, data, _, hf, hC, mem_of_nth_error_Z hn, hp⟩) b hb)
-  | jump hi h1 =>
+  | jump h1 =>
     exact h.of_reach fun l b hb => Or.inl (reach_pc_step (fun hl => flows_of_join_left hl) b hb)
-  | bnz hi h1 =>
+  | bnz h1 =>
     exact h.of_reach fun l b hb => Or.inl (reach_pc_step (fun hl => flows_of_join_right hl) b hb)
-  | nop hi =>
+  | nop =>
     exact h.of_reach fun l b hb => Or.inl (reach_pc_step id b hb)
-  | bCall hi h1 h2 =>
+  | bCall h1 h2 =>
     refine h.of_reach fun l b hb => Or.inl ?_
     refine hb.induct' (Reach l _) ?_ (fun b0 b h0 hs => Reach.step h0 hs)
     rintro a b (⟨h1, h2⟩ | ⟨sf, h1, h2, h3⟩) hp
@@ -192,7 +192,7 @@ theorem Step.wf {st st' : SState} (hs : Step st st') (h : WF st) : WF st' := by
       · simp only [sfLow_SF, sfRegs_SF] at h2 h3
         exact reach_root_reg (flows_of_join_right h2) h3 hp
       · exact reach_root_stack h1 h2 h3 hp
-  | bRet hi h1 hf h2 =>
+  | bRet h1 hf h2 =>
     rename_i im μ s r j LPC jp LPC' saved r1 B a R r'
     refine h.of_reach fun l b hb => Or.inl ?_
     refine hb.induct' (Reach l _) ?_ (fun b0 b h0 hs => Reach.step h0 hs)
@@ -205,7 +205,7 @@ theorem Step.wf {st st' : SState} (hs : Step st st') (h : WF st) : WF st' := by
         exact reach_root_reg (flows_of_join_right hall) (mem_of_registerContent h1)
           (ptrTo_relabel hp (flows_of_join_left hall))
     · exact reach_root_stack (List.mem_cons_of_mem _ hsf) hl hx hp
-  | alloc hi h1 h2 h3 h4 =>
+  | alloc h1 h2 h3 h4 =>
     rename_i im μ s r j LPC r1 r2 r3 i K Ll K' dfp μ' r'
     obtain ⟨-, hdfp, -, hm⟩ := alloc_some h3
     refine h.of_reach fun l b hb => ?_
@@ -236,7 +236,7 @@ theorem Step.wf {st st' : SState} (hs : Step st st') (h : WF st) : WF st' := by
         rcases h0 with h0 | ⟨rfl, -⟩
         · exact Or.inl (Reach.step h0 ⟨lab, atoms, x, hf, hl, hx, hp⟩)
         · exact absurd rfl hne
-  | store hi h1 h2 h3 hf h4 =>
+  | store h1 h2 h3 hf h4 =>
     rename_i im μ s r j LPC r1 r2 p lp v lv lf μ'
     obtain ⟨fp, addr⟩ := p
     obtain ⟨lab, data, data', hfr, hu, hm⟩ := store_some h4
@@ -262,7 +262,7 @@ theorem Step.wf {st st' : SState} (hs : Step st st') (h : WF st) : WF st' := by
         · exact reach_root_reg (flows_of_join_right (flows_trans hf hl))
             (mem_of_registerContent h2) hp
       · exact Reach.step h0 ⟨lab', atoms, x, hf', hl, hx, hp⟩
-  | write hi h1 h2 h3 h4 hf h5 =>
+  | write h1 h2 h3 h4 hf h5 =>
     rename_i im μ s r j LPC r1 r2 p lp v lv v0 lv' lf μ'
     obtain ⟨fp, addr⟩ := p
     obtain ⟨lab, data, data', hfr, hu, hm⟩ := store_some h5
