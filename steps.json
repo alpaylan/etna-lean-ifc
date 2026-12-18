@@ -1,0 +1,43 @@
+{
+  "setup_steps": [
+    {
+      "Command": {
+        "command": "lake",
+        "args": [
+          "--version"
+        ]
+      }
+    }
+  ],
+  "build_steps": [
+    {
+      "Command": {
+        "command": "lake",
+        "args": [
+          "build"
+        ],
+        "run_at": "${workload_path}"
+      }
+    }
+  ],
+  "capabilities": {
+    "solve": [
+      {
+        "Command": {
+          "command": "lake",
+          "args": [
+            "exe",
+            "etna",
+            "IFC",
+            "active",
+            "${property}",
+            "${strategy}",
+            "--seed",
+            "${seed}"
+          ],
+          "run_at": "${workload_path}"
+        }
+      }
+    ]
+  }
+}
