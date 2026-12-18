@@ -163,8 +163,7 @@ theorem Step.wf {i : Instr} {st st' : SState} (hs : Step i st st') (h : WF st) :
       obtain ⟨rfl, hK⟩ := ptrTo_inv hp
       exact reach_root_reg hl (mem_of_registerContent h1) ⟨_, _, rfl, flows_of_join_left hK⟩) b hb)
   | load h1 h2 h3 h4 =>
-    rename_i im μ s r j LPC r1 r2 p K v Ll C r'
-    obtain ⟨fp, addr⟩ := p
+    rename_i im μ s r j LPC r1 r2 fp addr K v Ll C r'
     obtain ⟨lab, data, hf, hn⟩ := load_some h2
     obtain ⟨data', hf'⟩ := mlab_some h3
     simp only at hf hn hf'
@@ -237,8 +236,7 @@ theorem Step.wf {i : Instr} {st st' : SState} (hs : Step i st st') (h : WF st) :
         · exact Or.inl (Reach.step h0 ⟨lab, atoms, x, hf, hl, hx, hp⟩)
         · exact absurd rfl hne
   | store h1 h2 h3 hf h4 =>
-    rename_i im μ s r j LPC r1 r2 p lp v lv lf μ'
-    obtain ⟨fp, addr⟩ := p
+    rename_i im μ s r j LPC r1 r2 fp addr lp v lv lf μ'
     obtain ⟨lab, data, data', hfr, hu, hm⟩ := store_some h4
     obtain ⟨d0, hfr'⟩ := mlab_some h3
     simp only at hfr hu hm hfr'
@@ -263,8 +261,7 @@ theorem Step.wf {i : Instr} {st st' : SState} (hs : Step i st st') (h : WF st) :
             (mem_of_registerContent h2) hp
       · exact Reach.step h0 ⟨lab', atoms, x, hf', hl, hx, hp⟩
   | write h1 h2 h3 h4 hf h5 =>
-    rename_i im μ s r j LPC r1 r2 p lp v lv v0 lv' lf μ'
-    obtain ⟨fp, addr⟩ := p
+    rename_i im μ s r j LPC r1 r2 fp addr lp v lv v0 lv' lf μ'
     obtain ⟨lab, data, data', hfr, hu, hm⟩ := store_some h5
     obtain ⟨d0, hfr'⟩ := mlab_some h4
     simp only at hfr hu hm hfr'

@@ -21,9 +21,9 @@ inductive Step : Instr → SState → SState → Prop where
   | pcLab {im μ s r j LPC r1 r'} :
       registerUpdate r r1 (Atm (Vlab LPC) bot) = some r' →
       Step (PcLab r1) (St im μ (.ST s) r (PAtm j LPC)) (St im μ (.ST s) r' (PAtm (j + 1) LPC))
-  | mLab {im μ s r j LPC r1 r2 p K C r'} :
-      registerContent r r1 = some (Atm (Vptr p) K) →
-      mlab μ p = some C →
+  | mLab {im μ s r j LPC r1 r2 fp addr K C r'} :
+      registerContent r r1 = some (Atm (Vptr (Ptr fp addr)) K) →
+      mlab μ (Ptr fp addr) = some C →
       registerUpdate r r2 (Atm (Vlab C) K) = some r' →
       Step (MLab r1 r2) (St im μ (.ST s) r (PAtm j LPC)) (St im μ (.ST s) r' (PAtm (j + 1) LPC))
   | putLab {im μ s r j LPC l r1 r'} :
@@ -46,26 +46,26 @@ inductive Step : Instr → SState → SState → Prop where
       IFC.alloc i Ll (join K (join K' LPC)) (Atm (Vint 0) bot) μ = some (dfp, μ') →
       registerUpdate r r3 (Atm (Vptr (Ptr dfp 0)) (join K K')) = some r' →
       Step (Alloc r1 r2 r3) (St im μ (.ST s) r (PAtm j LPC)) (St im μ' (.ST s) r' (PAtm (j + 1) LPC))
-  | load {im μ s r j LPC r1 r2 p K v Ll C r'} :
-      registerContent r r1 = some (Atm (Vptr p) K) →
-      IFC.load μ p = some (Atm v Ll) →
-      mlab μ p = some C →
+  | load {im μ s r j LPC r1 r2 fp addr K v Ll C r'} :
+      registerContent r r1 = some (Atm (Vptr (Ptr fp addr)) K) →
+      IFC.load μ (Ptr fp addr) = some (Atm v Ll) →
+      mlab μ (Ptr fp addr) = some C →
       registerUpdate r r2 (Atm v Ll) = some r' →
       Step (Load r1 r2) (St im μ (.ST s) r (PAtm j LPC)) (St im μ (.ST s) r' (PAtm (j + 1) (join LPC (join K C))))
-  | store {im μ s r j LPC r1 r2 p lp v lv lf μ'} :
-      registerContent r r1 = some (Atm (Vptr p) lp) →
+  | store {im μ s r j LPC r1 r2 fp addr lp v lv lf μ'} :
+      registerContent r r1 = some (Atm (Vptr (Ptr fp addr)) lp) →
       registerContent r r2 = some (Atm v lv) →
-      mlab μ p = some lf →
+      mlab μ (Ptr fp addr) = some lf →
       flows (join lp LPC) lf = true →
-      IFC.store μ p (Atm v lv) = some μ' →
+      IFC.store μ (Ptr fp addr) (Atm v lv) = some μ' →
       Step (Store r1 r2) (St im μ (.ST s) r (PAtm j LPC)) (St im μ' (.ST s) r (PAtm (j + 1) LPC))
-  | write {im μ s r j LPC r1 r2 p lp v lv v0 lv' lf μ'} :
-      registerContent r r1 = some (Atm (Vptr p) lp) →
+  | write {im μ s r j LPC r1 r2 fp addr lp v lv v0 lv' lf μ'} :
+      registerContent r r1 = some (Atm (Vptr (Ptr fp addr)) lp) →
       registerContent r r2 = some (Atm v lv) →
-      IFC.load μ p = some (Atm v0 lv') →
-      mlab μ p = some lf →
+      IFC.load μ (Ptr fp addr) = some (Atm v0 lv') →
+      mlab μ (Ptr fp addr) = some lf →
       flows (join (join LPC lp) lv) (join lf lv') = true →
-      IFC.store μ p (Atm v lv') = some μ' →
+      IFC.store μ (Ptr fp addr) (Atm v lv') = some μ' →
       Step (Write r1 r2) (St im μ (.ST s) r (PAtm j LPC)) (St im μ' (.ST s) r (PAtm (j + 1) LPC))
   | jump {im μ s r j LPC r1 addr Ll} :
       registerContent r r1 = some (Atm (Vint addr) Ll) →
@@ -90,10 +90,10 @@ inductive Step : Instr → SState → SState → Prop where
       Step (BinOp o r1 r2 r3) (St im μ (.ST s) r (PAtm j LPC)) (St im μ (.ST s) r' (PAtm (j + 1) LPC))
   | nop {im μ s r j LPC} :
       Step Nop (St im μ (.ST s) r (PAtm j LPC)) (St im μ (.ST s) r (PAtm (j + 1) LPC))
-  | mSize {im μ s r j LPC r1 r2 p K C n r'} :
-      registerContent r r1 = some (Atm (Vptr p) K) →
-      mlab μ p = some C →
-      msize μ p = some n →
+  | mSize {im μ s r j LPC r1 r2 fp addr K C n r'} :
+      registerContent r r1 = some (Atm (Vptr (Ptr fp addr)) K) →
+      mlab μ (Ptr fp addr) = some C →
+      msize μ (Ptr fp addr) = some n →
       registerUpdate r r2 (Atm (Vint n) C) = some r' →
       Step (MSize r1 r2) (St im μ (.ST s) r (PAtm j LPC)) (St im μ (.ST s) r' (PAtm (j + 1) (join LPC K)))
   | pGetOff {im μ s r j LPC r1 r2 fp j' K r'} :
@@ -137,6 +137,7 @@ theorem step_of_fstep {st st' : SState} (h : fstep default_table st = some st') 
     unfold_fstep
     split at h
     · rename_i p K h1
+      obtain ⟨fp, addr⟩ := p
       simp only [Option.bind_eq_some_iff, Option.some.injEq] at h
       obtain ⟨⟨v, Ll⟩, h2, C, h3, r', h4, rfl⟩ := h
       exact ⟨_, hi, Step.load h1 h2 h3 h4⟩
@@ -145,6 +146,7 @@ theorem step_of_fstep {st st' : SState} (h : fstep default_table st = some st') 
     unfold_fstep
     split at h
     · rename_i p lp v lv h1 h2
+      obtain ⟨fp, addr⟩ := p
       simp only [Option.bind_eq_some_iff] at h
       obtain ⟨lf, h3, h⟩ := h
       split at h
@@ -163,6 +165,7 @@ theorem step_of_fstep {st st' : SState} (h : fstep default_table st = some st') 
     unfold_fstep
     split at h
     · rename_i p lp v lv h1 h2
+      obtain ⟨fp, addr⟩ := p
       simp only [Option.bind_eq_some_iff] at h
       obtain ⟨⟨v0, lv'⟩, h3, lf, h4, h⟩ := h
       split at h
@@ -283,6 +286,7 @@ theorem step_of_fstep {st st' : SState} (h : fstep default_table st = some st') 
     unfold_fstep
     split at h
     · rename_i p K h1
+      obtain ⟨fp, addr⟩ := p
       simp only [Option.bind_eq_some_iff, Option.some.injEq] at h
       obtain ⟨C, h2, n, h3, r', h4, rfl⟩ := h
       exact ⟨_, hi, Step.mSize h1 h2 h3 h4⟩
@@ -291,6 +295,7 @@ theorem step_of_fstep {st st' : SState} (h : fstep default_table st = some st') 
     unfold_fstep
     split at h
     · rename_i p K h1
+      obtain ⟨fp, addr⟩ := p
       simp only [Option.bind_eq_some_iff, Option.some.injEq] at h
       obtain ⟨C, h2, r', h3, rfl⟩ := h
       exact ⟨_, hi, Step.mLab h1 h2 h3⟩
