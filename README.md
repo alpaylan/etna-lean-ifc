@@ -178,8 +178,8 @@ seed `n`, `maxSuccess = maxDiscard = budget`, `maxSize 7`:
 - **bespoke**, seed 0, 10^5: the correct table passes (100,001 tests, 44,961 discards); 66/70
   mutants found (2 to 14,677 tests, median 210); not found: `OpBRet_8`, `OpBRet_9`, `OpWrite_8`,
   `OpWrite_9`. **Found / not found agrees with the Lean port on all 71 tables.**
-- **typeBased**, seed 0, 10^4: gives up with 0 tests (10^4 discards) on the correct table and on
-  `OpLab_1`, `OpWrite_1`, `OpStore_1` and `OpMov_2`.
+- **typeBased**, seed 0, 10^5: gives up with 0 tests on every one of the 71 tables (10^5
+  discards each), as the Lean port does.
 - **Generator distribution**: 10^5 `bespoke` variations at seed 0 in both, tallied by the
   instruction's opcode, whether the first state's PC is observable, the observer label, and the
   result under `OpJump_1`'s table. The opcode, PC and observer frequencies agree (for example
