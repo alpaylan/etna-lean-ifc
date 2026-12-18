@@ -1,0 +1,17 @@
+import Lake
+open Lake DSL
+
+package «etna-lean-ifc» where
+
+require «etna-lean-lib» from git "https://github.com/alpaylan/etna-lean-lib" @ "2b07cafe303a10f11518c58ab7f6f67503208d73"
+
+/-- The IFC workload: the machine, the rule table with its mutants (marauders variations), the
+property, the strategies, and the runner's workload value. -/
+@[default_target] lean_lib EtnaLean where
+  roots := #[`EtnaLean.IFC.Labels, `EtnaLean.IFC.Instructions, `EtnaLean.IFC.Utils,
+    `EtnaLean.IFC.Rules, `EtnaLean.IFC.Memory, `EtnaLean.IFC.Machine, `EtnaLean.IFC.Impl, `EtnaLean.IFC.Indist, `EtnaLean.IFC.Reachability, `EtnaLean.IFC.SSNI, `EtnaLean.IFC.Shrinking, `EtnaLean.IFC.Props, `EtnaLean.IFC.Spec,
+    `EtnaLean.IFC.Strategies, `EtnaLean.IFC.Registry]
+
+/-- The ETNA runner: `lake exe etna IFC active <property|all> <strategy> [options]`. -/
+@[default_target] lean_exe etna where
+  root := `Main
