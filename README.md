@@ -37,12 +37,38 @@ The runner prints one JSON line per (property, strategy) run: `variant`, `proper
 still fail are kept, so it is a failing input). Runs are deterministic per seed, and `--shrink` does
 not change the run itself.
 
-Shrinking: `Shrinking.lean` ports Rocq's variation shrinker `shrinkVSState` (`Src/Shrinking.v`):
-it shrinks the register contents of the two states pairwise (an observable atom to an equal
-smaller atom in both states, a non-observable one independently, and the labels), and, as in Rocq,
-nothing else (Rocq's stack shrinker returns no candidates). The shrunk witnesses are therefore
-still whole machine states, 2.5-4.5 KB (the unshrunk counterexamples up to 4.7 KB). The Rocq
-runners use `forAll`, not `forAllShrink`, so there this shrinker is unused.
+Shrinking: `--shrink` uses the workload's variation shrinker `shrinkVariation`
+(`Shrinking.lean`, the registered `Shrinkable` instance), which shrinks the two states of a
+variation together. In order (the greedy shrinker takes the first candidate that still fails):
+
+1. drops, from both states, and for a list that differs between the two states also from one of
+   them: a stack frame; a memory frame (the pointers to the later frames of its stamp are
+   renumbered); a register (from the registers and from every stack frame's saved registers; the
+   instructions' register operands and the stack frames' result registers are renumbered); an
+   instruction (the PC and the return addresses after it are renumbered); an atom of a frame; a
+   saved register of a stack frame;
+2. the observer label;
+3. values at aligned positions of the two states (the PC, each instruction, each frame's label
+   and atoms, each stack frame's fields and saved registers, each register): equal parts to the
+   same smaller part in both states; different parts are first made equal (either way), then a
+   shared label is lowered in both, then each side is shrunk alone.
+
+The candidates are not filtered: one that is not indistinguishable or not well formed is a discard
+of `SSNI_smart` (`none`), which the greedy shrinker skips like a pass, so the shrunk input is still
+a failing input. Every candidate is smaller lexicographically in (list elements, differing aligned
+parts, value and label sizes), so shrinking cannot cycle (in the campaign every found run,
+shrinking included, takes under 3.5 s of wall time). The shrunk
+witnesses in `etna.toml` are 332-847 bytes (median 553), down from 2,041-3,764 (median 3,474) with
+Rocq's shrinker; as `repr` (multi-line) 378-969 bytes, from 2,475-4,462 (the unshrunk
+counterexamples are up to 4,694).
+
+Rocq's shrinker is kept as `shrinkVSState` (a port of `Src/Shrinking.v`; `rocqShrinkable` is it
+as a `Shrinkable` instance, not registered, for a `local instance`): it shrinks only the register
+contents of the two states pairwise (an observable atom to an equal smaller atom in both states, a
+non-observable one independently, and the labels), and nothing else (Rocq's stack shrinker returns
+no candidates), so its witnesses are whole machine states. The Rocq runners use `forAll`, not
+`forAllShrink`, so there it is unused. The stronger shrinker changes only `shrunk`: the runs, and
+their `counterexample`s, are the same.
 
 ### Mutants
 
@@ -83,7 +109,7 @@ EtnaLean/IFC/Impl.lean          default_table, with the 70 mutants
 EtnaLean/IFC/Indist.lean        indistinguishability (Indist.v)
 EtnaLean/IFC/Reachability.lean  well-formedness (Reachability.v)
 EtnaLean/IFC/SSNI.lean          Variation (TestingCommon.v) and propSSNI_smart (SSNI.v)
-EtnaLean/IFC/Shrinking.lean     the variation shrinker (Shrinking.v)
+EtnaLean/IFC/Shrinking.lean     the variation shrinkers: the workload's, and Rocq's (Shrinking.v)
 EtnaLean/IFC/Props.lean         the properties' record
 EtnaLean/IFC/Spec.lean          SSNI_smart (over the active Impl)
 EtnaLean/IFC/Strategies.lean    bespoke and typeBased generators, the property test
@@ -241,7 +267,7 @@ are equivalent for `SSNI_smart`. ETNA's own Coq IFC experiment skips the same fo
 
 The etna.toml tasks are one per mutation (property `SSNI_smart`): the 66 found ones with a
 witness, and the four above `inactive = true` with that reason. Each witness is that mutant's
-`bespoke` campaign row's shrunk counterexample, written as `(arg1)`: the input `repr` with
+`bespoke` campaign row's shrunk counterexample (`shrinkVariation`), written as `(arg1)`: the input `repr` with
 whitespace collapsed, in parentheses (the Rocq workloads' form). Every witness was re-checked: it
 fails (`some false`) on its mutant, and does not fail on the correct code: 49 give `some true`
 and 17 `none` (a discard). The 17 are the side-condition mutants `OpBRet_1-7`, `OpStore_1-3`,
@@ -263,6 +289,4 @@ which etna-cli does not run.
 - **Attempts.** The `solve` step uses the runner's default `--attempts 200000` and relies on
   etna-cli's timeout; the campaign used `--attempts 100000`. A `typeBased` run takes about 70 s
   at 2·10^5 attempts and finds nothing.
-- **Witness size.** The witnesses are whole machine states (2.5-4.5 KB), because Rocq's shrinker
-  shrinks only registers; `BUGS.md` and `TASKS.md` are correspondingly large.
 - **Witnesses are not consumed yet:** no `test`/`shrink` capability reads them.
