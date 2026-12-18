@@ -19,4 +19,4 @@ property, the strategies, and the runner's workload value. -/
 /-- The correctness proofs about the correct rule table (`Lib/`). The `Axioms.lean` file is not
 built; `lake lean EtnaLean/IFC/Lib/Axioms.lean` prints the axioms. -/
 @[default_target] lean_lib IFCProofs where
-  roots := #[`EtnaLean.IFC.Lib.Lattice, `EtnaLean.IFC.Lib.Lists, `EtnaLean.IFC.Lib.Mem, `EtnaLean.IFC.Lib.Indist]
+  roots := #[`EtnaLean.IFC.Lib.Lattice, `EtnaLean.IFC.Lib.Lists, `EtnaLean.IFC.Lib.Mem, `EtnaLean.IFC.Lib.Indist, `EtnaLean.IFC.Lib.Reach]
