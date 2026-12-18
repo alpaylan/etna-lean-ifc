@@ -122,6 +122,7 @@ EtnaLean/IFC/Spec.lean          SSNI_smart (over the active Impl)
 EtnaLean/IFC/Strategies.lean    bespoke and typeBased generators, the property test
 EtnaLean/IFC/Registry.lean      the workload value for the runner (variant `active`)
 Main.lean                       the runner (`Etna.runMain [IFC.workload]`)
+EtnaLean/IFC/Lib/               correctness proofs (lean_lib IFCProofs, below)
 etna.toml, steps.json, marauder.toml   Etna metadata
 basalt/                         the Basalt strategy (a separate Lake package; "Basalt strategy")
   BasaltIFC/Gen.lean            the generator
@@ -408,6 +409,34 @@ outside the timed solve. Solve runs `lake exe etna ...` at the root or `lake exe
 | `OpPGetOff` | `_1` 8, `_2` 384 |
 | `OpMSize` | `_1` 233, `_2` 29, `_3` 29, `_4` 4,399 |
 | `OpMov` | `_1` 9, `_2` 106 |
+
+## Proofs
+
+The branch [`correctness-proofs`](https://github.com/alpaylan/etna-lean-ifc/tree/correctness-proofs) proves what the correct code (no mutant active) satisfies, in
+`EtnaLean/IFC/Lib/` (lean_lib `IFCProofs`, about 3,000 lines, no change to the workload's code;
+`#print axioms` of every theorem, `Lib/Axioms.lean`, is within `propext`, `Classical.choice`,
+`Quot.sound`; check with `lake lean EtnaLean/IFC/Lib/Axioms.lean`):
+
+- **SSNI_smart holds for the correct table** (`ssni_smart_correct`, `Lib/SSNI.lean`):
+  `Spec.prop_SSNI_smart v ≠ some false` for every variation `v`, about the actual `fstep`,
+  `indist`, `well_formed` and `propSSNI_smart`. The proof is the unwinding of Hriţcu et al.: the
+  label lattice; indistinguishability of atoms, frames and memories (pointwise on the blocks with
+  an observable stamp) is an equivalence; a fuel-free reachability relation for which `reachable`
+  is sound and complete, i.e. its fuel never runs out (`Lib/Reach.lean`); a step relation with one
+  rule per instruction that every `fstep default_table` step satisfies (`Lib/Step.lean`); steps
+  preserve well-formedness (`Lib/WF.lean`); and per instruction, steps of two indistinguishable
+  states at an observable PC give indistinguishable states (`Lib/Steps/Low.lean`), a step that
+  stays at a non-observable PC is invisible, and two returns from non-observable PCs to
+  observable ones give indistinguishable states (`Lib/Steps/High.lean`). The property is not
+  vacuous: a `Nop` variation answers `some true` (`prop_SSNI_smart_nop`, by `rfl`).
+- **The four unsolvable mutants are equivalent for SSNI_smart, by a theorem.** A table whose
+  rules keep the result and PC labels of `default_table` and only strengthen its side
+  conditions (`TableRefines`) answers `some b` only where `default_table` does
+  (`propSSNI_smart_refine`, `Lib/Refine.lean`), so it never answers `some false`
+  (`ssni_smart_of_refines`). `Lib/Mutants.lean` writes out the tables of `OpBRet_8`, `OpBRet_9`,
+  `OpWrite_8` and `OpWrite_9` (each `default_table` with the mutant active; the text of each was
+  checked line by line against `Impl.lean` after `marauders set <m>`) and proves
+  `ssni_smart_OpBRet_8` ... `ssni_smart_OpWrite_9`.
 
 ## Open questions
 
