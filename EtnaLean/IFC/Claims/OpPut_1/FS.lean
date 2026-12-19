@@ -1,0 +1,77 @@
+import EtnaLean.IFC.Claims.OpPut_1.BS
+/-!
+# IFC/OpPut_1: the footprint of the fix
+
+The two tables' steps differ exactly on a `Put x r1` that runs (`r1` exists) from a PC whose
+label is not `L`: the buggy new PC is labelled `L`, the base one keeps the PC label
+(`fstep_eq_iff`). Everything else in the result (memory, stack, the write `Vint x @ L` to `r1`,
+the PC index) is the same. `putChanges` is that condition, a pure input condition on the
+instruction at the PC, the existence of its destination register and the PC label.
+-/
+
+namespace IFC.Claims.OpPut_1
+open IFC Etna Instr Value Atom Ptr_atom StackFrame Stack SState
+
+/-- The state is at a `Put x r1` whose destination register exists, and its PC label is not
+`L`. -/
+def putChanges (st : SState) : Bool :=
+  match SState_instr_lookup st with
+  | some (.Put _ r1) => (registerContent (st_regs st) r1).isSome && pc_lab (st_pc st) != bot
+  | _ => false
+
+/-- The footprint r is `stepChanged = false`: neither state is at a changed `Put` step. -/
+def stepChanged : Input → Bool
+  | .Var _ st1 st2 => putChanges st1 || putChanges st2
+
+theorem fstep_eq_iff (st : SState) :
+    fstep IFC.Sb_OpPut_1.rules st = fstep IFC.Sf.rules st ↔ putChanges st = false := by
+  by_cases hb : ∃ x r1, SState_instr_lookup st = some (Put x r1)
+  · obtain ⟨x, r1, hi⟩ := hb
+    obtain ⟨im, μ, σ, r, ⟨j, LPC⟩⟩ := st
+    simp only [SState_instr_lookup, instr_lookup, st_imem, st_pc] at hi
+    rw [fstep_put_Sb hi, fstep_put_Sf hi]
+    simp only [putChanges, SState_instr_lookup, instr_lookup, st_imem, st_pc, st_regs, hi,
+      pc_lab, putStep, ← registerUpdate_isSome r r1 (Atm (Vint x) bot)]
+    cases registerUpdate r r1 (Atm (Vint x) bot) with
+    | none => simp
+    | some r' =>
+      simp only [Option.map_some, Option.some.injEq, SState.St.injEq, PAtm.injEq, true_and,
+        Option.isSome_some, Bool.true_and, bne_eq_false_iff_eq]
+      exact eq_comm
+  · have hb' : ∀ x r1, SState_instr_lookup st ≠ some (Put x r1) :=
+      fun x r1 h => hb ⟨x, r1, h⟩
+    rw [fstep_eq_of_not_put hb', iff_true_left rfl]
+    unfold putChanges
+    split
+    · rename_i x r1 h; exact absurd h (hb' x r1)
+    · rfl
+
+theorem footprint_eq (x : Input) (h : stepChanged x = false) : Sb x = Sf x := by
+  obtain ⟨lab, st1, st2⟩ := x
+  simp only [stepChanged, Bool.or_eq_false_iff] at h
+  simp only [Sb, Sf, (fstep_eq_iff st1).2 h.1, (fstep_eq_iff st2).2 h.2]
+
+theorem footprint_ne (x : Input) (h : stepChanged x = true) : Sb x ≠ Sf x := by
+  obtain ⟨lab, st1, st2⟩ := x
+  simp only [stepChanged, Bool.or_eq_true] at h
+  intro he
+  simp only [Sb, Sf, Prod.mk.injEq] at he
+  rcases h with h | h
+  · rw [(fstep_eq_iff st1).1 he.1] at h; cases h
+  · rw [(fstep_eq_iff st2).1 he.2] at h; cases h
+
+/-- FS under the footprint hypothesis. -/
+theorem fix_soundness_footprint :
+    ∀ x, Valid x → member x = false → stepChanged x = false → Sb x = Sf x :=
+  fun x _ _ h => footprint_eq x h
+
+/-- b ⊆ ¬r: every member is at a changed step (already in its first state: a PC label that does
+not flow to `lab` is not `L`). -/
+theorem member_stepChanged (x : Input) (h : member x = true) : stepChanged x = true := by
+  obtain ⟨lab, st1, st2⟩ := x
+  obtain ⟨_, r1, _, _, hi, _, hhigh, hr1, _, _⟩ := member_spec h
+  have hne : (pc_lab (st_pc st1) != bot) = true := by
+    rw [bne_iff_ne]; intro he; rw [he, Lib.flows_bot] at hhigh; cases hhigh
+  simp [stepChanged, putChanges, hi, hr1, hne]
+
+end IFC.Claims.OpPut_1
