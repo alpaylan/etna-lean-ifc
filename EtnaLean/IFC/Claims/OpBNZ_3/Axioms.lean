@@ -1,0 +1,14 @@
+import EtnaLean.IFC.Claims.OpBNZ_3.Claims
+/-! The axioms of the IFC/OpBNZ_3 claims (`lake lean EtnaLean/IFC/Claims/OpBNZ_3/Axioms.lean`). -/
+
+open IFC.Claims.OpBNZ_3
+
+#print axioms bug_soundness
+#print axioms fix_correctness
+#print axioms fix_soundness_refuted
+#print axioms fs_footprint_same
+#print axioms fs_footprint_changed
+#print axioms member_changed
+#print axioms P_iff_Pf_of_Sb_eq_Sf
+#print axioms P_of_not_changed
+#print axioms collateral_witness
