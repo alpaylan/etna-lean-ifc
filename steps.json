@@ -7,6 +7,32 @@
           "--version"
         ]
       }
+    },
+    {
+      "Match": {
+        "value": "strategy",
+        "options": {
+          "plausible": {
+            "Command": {
+              "command": "true",
+              "args": [],
+              "once": true
+            }
+          },
+          "basalt": {
+            "Command": {
+              "command": "lake",
+              "args": [
+                "exe",
+                "cache",
+                "get"
+              ],
+              "run_at": "${workload_path}/basalt",
+              "once": true
+            }
+          }
+        }
+      }
     }
   ],
   "build_steps": [
@@ -18,24 +44,78 @@
         ],
         "run_at": "${workload_path}"
       }
+    },
+    {
+      "Match": {
+        "value": "strategy",
+        "options": {
+          "plausible": {
+            "Command": {
+              "command": "true",
+              "args": []
+            }
+          },
+          "basalt": {
+            "Command": {
+              "command": "lake",
+              "args": [
+                "build"
+              ],
+              "run_at": "${workload_path}/basalt"
+            }
+          }
+        }
+      }
     }
   ],
+  "tags": {
+    "plausible": [
+      "bespoke",
+      "typeBased"
+    ],
+    "basalt": [
+      "basaltVariationSized"
+    ]
+  },
   "capabilities": {
     "solve": [
       {
-        "Command": {
-          "command": "lake",
-          "args": [
-            "exe",
-            "etna",
-            "IFC",
-            "active",
-            "${property}",
-            "${strategy}",
-            "--seed",
-            "${seed}"
-          ],
-          "run_at": "${workload_path}"
+        "Match": {
+          "value": "strategy",
+          "options": {
+            "plausible": {
+              "Command": {
+                "command": "lake",
+                "args": [
+                  "exe",
+                  "etna",
+                  "IFC",
+                  "active",
+                  "${property}",
+                  "${strategy}",
+                  "--seed",
+                  "${seed}"
+                ],
+                "run_at": "${workload_path}"
+              }
+            },
+            "basalt": {
+              "Command": {
+                "command": "lake",
+                "args": [
+                  "exe",
+                  "etna_basalt",
+                  "IFC",
+                  "active",
+                  "${property}",
+                  "${strategy}",
+                  "--seed",
+                  "${seed}"
+                ],
+                "run_at": "${workload_path}/basalt"
+              }
+            }
+          }
         }
       }
     ]

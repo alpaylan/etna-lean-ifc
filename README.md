@@ -1,7 +1,8 @@
 # etna-lean-ifc
 
 Information-flow control (IFC) abstract machine property-based testing workload for
-[Etna](https://github.com/alpaylan/etna-cli) (Lean 4, [Plausible](https://github.com/leanprover-community/plausible)).
+[Etna](https://github.com/alpaylan/etna-cli) (Lean 4, [Plausible](https://github.com/leanprover-community/plausible)
+and [Basalt](https://github.com/hgoldstein95/basalt)).
 
 A native Lean 4 port (no extraction) of ETNA's IFC workload, QuickChick's IFC machine from
 "Testing Noninterference, Quickly" (Hriţcu et al.): github.com/jwshii/etna, `workloads/Coq/IFC`,
@@ -10,6 +11,8 @@ of `Src/{Labels,Instructions,Utils,Rules,Memory,Machine,Indist,Reachability,Test
 and `Strategies/{BespokeGenerator,TypeBasedGenerator}.v`, the parts the property and the
 generators use). The shared runner, test loop and property combinators come from
 [etna-lean-lib](https://github.com/alpaylan/etna-lean-lib).
+One more strategy, in the `basalt/` subpackage, runs the same property under a Basalt generator
+([Basalt strategy](#basalt-strategy)).
 Part of [ephyra](https://github.com/datadog-labs/ephyra) (bug quantification).
 
 ## Usage
@@ -58,9 +61,11 @@ of `SSNI_smart` (`none`), which the greedy shrinker skips like a pass, so the sh
 a failing input. Every candidate is smaller lexicographically in (list elements, differing aligned
 parts, value and label sizes), so shrinking cannot cycle (in the campaign every found run,
 shrinking included, takes under 3.5 s of wall time). The shrunk
-witnesses in `etna.toml` are 332-847 bytes (median 553), down from 2,041-3,764 (median 3,474) with
-Rocq's shrinker; as `repr` (multi-line) 378-969 bytes, from 2,475-4,462 (the unshrunk
-counterexamples are up to 4,694).
+`bespoke` counterexamples are 332-847 bytes in `etna.toml`'s one-line form (median 553), down from
+2,041-3,764 (median 3,474) with Rocq's shrinker; as `repr` (multi-line) 378-969 bytes, from
+2,475-4,462 (the unshrunk counterexamples are up to 4,694). `etna.toml` uses
+`basaltVariationSized`'s shrunk counterexample instead where it is shorter (21 of the 66), so its
+witnesses are 271-765 bytes (median 553; [Basalt strategy](#basalt-strategy)).
 
 Rocq's shrinker is kept as `shrinkVSState` (a port of `Src/Shrinking.v`; `rocqShrinkable` is it
 as a `Shrinkable` instance, not registered, for a `local instance`): it shrinks only the register
@@ -87,7 +92,9 @@ marauders reset                       # back to the correct code
 
 etna-cli does the same: it runs marauders `reset_all` + `set_variant` for the task's mutation,
 then the build steps (`lake build`), then the `solve` step
-(`lake exe etna IFC active ${property} ${strategy} --seed ${seed}`, run in `${workload_path}`).
+(`lake exe etna IFC active ${property} ${strategy} --seed ${seed}`, run in `${workload_path}`; for
+the Basalt strategy also `lake build` in `basalt/` and `lake exe etna_basalt ...` there, see
+[Basalt strategy](#basalt-strategy)).
 
 `Impl.lean` holds only the rule table `default_table` (Rocq's `Machine.v` table, the only code the
 Rocq mutants change). Each of the 70 mutants is a Rocq `(*!! name *)` table entry under the same
@@ -116,7 +123,12 @@ EtnaLean/IFC/Strategies.lean    bespoke and typeBased generators, the property t
 EtnaLean/IFC/Registry.lean      the workload value for the runner (variant `active`)
 Main.lean                       the runner (`Etna.runMain [IFC.workload]`)
 etna.toml, steps.json, marauder.toml   Etna metadata
+basalt/                         the Basalt strategy (a separate Lake package; "Basalt strategy")
+  BasaltIFC/Gen.lean            the generator
+  BasaltIFC/Props.lean          the property as a Basalt property
+  BasaltIFC/Main.lean           the runner `etna_basalt`
 results/ifc-seed0.jsonl         the seed-0 campaign (below)
+results/ifc-basalt-seed0.jsonl  the Basalt strategy's campaign
 ```
 
 - **Property**: `SSNI_smart`, Rocq's `propSSNI_smart default_table` (single-step
@@ -140,6 +152,8 @@ results/ifc-seed0.jsonl         the seed-0 campaign (below)
     variation are drawn independently, so they are almost never indistinguishable, and almost
     every input is discarded (0 tests in 10^6 attempts on the correct code at seed 0; the Rocq
     generator also gives up, see below).
+  - `basaltVariationSized`: a Basalt generator, in the `basalt/` subpackage
+    ([Basalt strategy](#basalt-strategy)).
 
   The generators call the memory operations and the lattice but not the rule table, the only
   mutated code, so the inputs do not depend on the active mutant.
@@ -230,6 +244,8 @@ each mutant ran as `active` after `marauders set`).
 - **`bespoke`** finds **66/70** mutants (median 295 tests to the failure, 5 to 5,219, every run
   under 0.2 s): all but `OpBRet_8`, `OpBRet_9`, `OpWrite_8` and `OpWrite_9`, the same four as Rocq.
 - **`typeBased`** finds **0/70**: it gives up on every table (0 tests, about 35 s per run).
+- `basaltVariationSized` (campaign in `results/ifc-basalt-seed0.jsonl`) finds the same **66/70**:
+  see [Basalt strategy](#basalt-strategy).
 
 | opcode | mutants: tests to the failure (`bespoke`, seed 0; `-` not found) |
 |---|---|
@@ -267,8 +283,10 @@ are equivalent for `SSNI_smart`. ETNA's own Coq IFC experiment skips the same fo
 
 The etna.toml tasks are one per mutation (property `SSNI_smart`): the 66 found ones with a
 witness, and the four above `inactive = true` with that reason. Each witness is that mutant's
-`bespoke` campaign row's shrunk counterexample (`shrinkVariation`), written as `(arg1)`: the input `repr` with
-whitespace collapsed, in parentheses (the Rocq workloads' form). Every witness was re-checked: it
+`bespoke` campaign row's shrunk counterexample (`shrinkVariation`), or its `basaltVariationSized`
+row's (`results/ifc-basalt-seed0.jsonl`) where that one is shorter (21 of the 66; the witness's
+`note` names the strategy), written as `(arg1)`: the input `repr` with whitespace collapsed, in
+parentheses (the Rocq workloads' form). Every witness was re-checked: it
 fails (`some false`) on its mutant, and does not fail on the correct code: 49 give `some true`
 and 17 `none` (a discard). The 17 are the side-condition mutants `OpBRet_1-7`, `OpStore_1-3`,
 `OpWrite_1-7`: their witnesses take a step that the correct rule refuses, so on the correct code
@@ -280,6 +298,116 @@ line of the variant's header in `EtnaLean/IFC/Impl.lean`, symbol `IFC.default_ta
 `[tasks.bug]` block (the invariant the mutant breaks, and how). `BUGS.md` and `TASKS.md` are
 generated by `etna workload doc`; they also list the four inactive tasks (without a witness),
 which etna-cli does not run.
+
+## Basalt strategy
+
+One more strategy, `basaltVariationSized`, runs the same property (the active `Impl.lean`'s
+`Spec.props`, called, not copied) under [Basalt](https://github.com/hgoldstein95/basalt) (commit
+`ffca97ec79534b2f75b50058cfb8655a24416920`), a library of random generators for PBT, as
+etna-lean-stlc's and etna-lean-systemf's Basalt strategies do.
+
+**Packaging.** As in etna-lean-systemf: Basalt requires Mathlib (`v4.36.0`) and SplitMix, so it
+lives in its own Lake package, `basalt/` (`basalt/lakefile.lean`, its own `lake-manifest.json`, the
+same pins as etna-lean-systemf's): it requires this workload (`require «etna-lean-ifc» from ".."`,
+which brings etna-lean-lib) and Basalt. The root package does not depend on it and stays
+Mathlib-free. There is one Plausible in `basalt/`: etna-lean-lib's (`v4.36.0`) and Mathlib
+`v4.36.0`'s (`main`) are the same commit, `054b228`, so nothing is overridden.
+
+**Generator** (`basalt/BasaltIFC/Gen.lean`). Basalt has no IFC example, so the generator is written
+with Basalt's combinators (`oneOf!`, `frequency!`, `elements`, `chooseNat`, `chooseInt`,
+`vectorOf`) and sized with `Sized.sized`, in the style of Basalt's STLC example
+(`BasaltExamples/STLC/GenType.lean`, `GenTerm.lean`; MIT license, Copyright (c) 2026 Harrison
+Goldstein & Ernest Ng, kept in the file's header) as etna-lean-stlc's and etna-lean-systemf's
+Basalt generators are; the algorithm is `bespoke`'s, with its fixed shape made to depend on the
+size. At size `n`:
+
+- a well-formed state: `1 .. n` memory frames (uniformly) of `1 .. n` atoms each, allocated at stamp
+  `bot` (as `bespoke`'s, so every state is well formed); `1 .. 5n` registers; a stack of no frame
+  (1 in 10) or one; an instruction memory of `1 .. n` copies of one instruction chosen by the
+  register contents with `bespoke`'s `ainstrSSNI` weights; a PC into it; integers uniformly in
+  `[-5n, 5n]`, `0` or a code address (weights 10, 1, 10); values an integer, a pointer or a label;
+  labels uniformly;
+- an observer label, uniformly, and the second state: `bespoke`'s `gen_vary_SState` (an atom the
+  observer cannot see gets a new value, 9 times in 10 of the same kind; a frame it cannot see new
+  contents of the same length or one more; a stack frame with a return address it cannot see, and
+  the registers and PC of a state whose PC it cannot see, are drawn anew), so the two states are
+  indistinguishable at the observer label.
+
+The strategy runs at size 2, where the generator's maxima are `bespoke`'s constants (2 frames of
+2 atoms, 10 registers, 2 instructions, integers in `[-10, 10]`); the lengths are drawn below them.
+The generator uses the root package's data types, memory operations and `bespoke`'s
+`groupRegisters`, but not the rule table (the only mutated code), so the inputs do not depend on
+the active mutant. The property draws its one `Variation SState` argument from the generator,
+then `assume`s on `none` and `check`s on `some b` (`basalt/BasaltIFC/Props.lean`).
+
+**Running.** When running standalone, fetch Mathlib's build cache in `basalt/` once before the first
+Basalt build (under etna-cli the setup step does it, below); without it Lake builds Mathlib from
+source:
+
+```
+cd basalt
+lake exe cache get
+lake build
+lake exe etna_basalt IFC active <property|all> basaltVariationSized [--seed N] [--attempts N]
+                     [--shrink] [--shrink-steps N]
+```
+
+The JSON line is the root runner's. A run tests the Basalt property at its `IO` interpretation
+(SplitMix), the generator reseeded with `SplitMix.ofSeed seed` before each property, so it is
+deterministic in its seed and attempt budget. It makes at most `--attempts` attempts (discards
+included, default 200000) or stops at the first failure, as the root runner does. `size` is 2,
+`gen_errors` is always 0 (a Basalt draw cannot fail), and there is no `--size`. With `--shrink`, the
+failing input is drawn again from the generator state saved before the failing attempt and shrunk
+with etna-lean-lib's greedy shrinker and the root package's `Shrinkable (Variation SState)`
+(`shrinkVariation`, the root runner's `shrunk`).
+
+`steps.json` keys its setup, build and solve steps on the strategy (a `Match` over the tags
+`plausible` and `basalt`), as etna-lean-systemf's. For `basaltVariationSized`, setup fetches
+Mathlib's cache in `basalt/` once per workload checkout (`"once": true`) and the build runs
+`lake build` at the root and then in `basalt/`; for a Plausible strategy both are no-ops beyond the
+root `lake build`, so a Plausible experiment never downloads or builds Mathlib. etna-cli builds
+before each task whose strategy needs a different build than the last one, so Basalt is built
+outside the timed solve. Solve runs `lake exe etna ...` at the root or `lake exe etna_basalt ...` in
+`basalt/`. This needs etna-cli 0.2.1 or later (strategy-keyed builds).
+
+**Results.** `results/ifc-basalt-seed0.jsonl`: every variant, seed 0, 10^5 attempts, with
+`--shrink` (71 runs; the `variant` field is the activated mutant, `base` for the correct code).
+
+- Base code: passes 10^5 attempts (70,374 tests, 29,626 discards) and 10^6 (703,540 tests,
+  296,460 discards, 18 s; not in the file): about 30% discards, as `bespoke` (31%).
+- It finds the same **66/70** mutants as `bespoke` (median 202 tests to the failure, 5 to 4,399,
+  every run under 0.15 s), all but the four unsolvable ones. Per mutant, at this one seed, the
+  ratio of its tests to the failure to `bespoke`'s varies widely (quartiles 0.34, 0.72, 1.87,
+  geometric mean 0.85; fewer tests than `bespoke` on 37 of the 66): for example `OpJump_3` 76 vs
+  2,575 and `OpPGetOff_1` 8 vs 366, but `OpWrite_5` 450 vs 5 and `OpPut_1` 127 vs 8. The shrunk
+  counterexamples are 271-765 bytes in `etna.toml`'s one-line form (median 567; `bespoke`'s
+  332-847, median 553), shorter than `bespoke`'s on 21 mutants (for example `OpWrite_6` 601 vs
+  847, `OpBinOp_4` 384 vs 512, `OpNop_1` 271 vs 332; by 1-3 bytes on 6 of them), and those 21 are
+  the `etna.toml` witnesses (re-checked as the others: each fails on its mutant, and on the
+  correct code gives `some true`, or `none` for the side-condition mutants `OpBRet_2`, `_4`-`_7`,
+  `OpStore_3`, `OpWrite_1`, `_5`-`_7`).
+
+| opcode | mutants: tests to the failure (`basaltVariationSized`, seed 0; `-` not found) |
+|---|---|
+| `OpLab` | `_1` 22 |
+| `OpMLab` | `_1` 1,284, `_2` 197 |
+| `OpPcLab` | `_1` 7 |
+| `OpBCall` | `_1` 26, `_2` 320, `_3` 138, `_4` 911, `_5` 913, `_6` 1,991 |
+| `OpBRet` | `_1` 112, `_2` 361, `_3` 360, `_4` 375, `_5` 289, `_6` 290, `_7` 298, `_8` -, `_9` -, `_10` 5, `_11` 26 |
+| `OpPutLab` | `_1` 12 |
+| `OpNop` | `_1` 1,103 |
+| `OpPut` | `_1` 127 |
+| `OpBinOp` | `_1` 789, `_2` 909, `_3` 1,169, `_4` 508 |
+| `OpJump` | `_1` 76, `_2` 116, `_3` 76 |
+| `OpBNZ` | `_1` 11, `_2` 983, `_3` 417 |
+| `OpLoad` | `_1` 24, `_2` 9, `_3` 924, `_4` 841 |
+| `OpStore` | `_1` 6, `_2` 33, `_3` 153, `_4` 474, `_5` 549 |
+| `OpWrite` | `_1` 33, `_2` 508, `_3` 907, `_4` 538, `_5` 450, `_6` 207, `_7` 219, `_8` -, `_9` -, `_10` 23, `_11` 56 |
+| `OpAlloc` | `_1` 14, `_2` 28, `_3` 31, `_4` 31 |
+| `OpPSetOff` | `_1` 187, `_2` 2,512, `_3` 187, `_4` 707 |
+| `OpPGetOff` | `_1` 8, `_2` 384 |
+| `OpMSize` | `_1` 233, `_2` 29, `_3` 29, `_4` 4,399 |
+| `OpMov` | `_1` 9, `_2` 106 |
 
 ## Open questions
 

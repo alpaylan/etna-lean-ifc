@@ -1,8 +1,8 @@
 name = "ifc-lean"
 language = "Lean"
-description = "Information-flow control (IFC) abstract machine property-based testing workload (Lean 4, Plausible)."
+description = "Information-flow control (IFC) abstract machine property-based testing workload (Lean 4, Plausible and Basalt)."
 
-strategies = ["bespoke", "typeBased"]
+strategies = ["bespoke", "typeBased", "basaltVariationSized"]
 
 mutations = [
   "OpLab_1",
@@ -85,9 +85,10 @@ tasks = [
   { property = "SSNI_smart" },
 ]
 
-# Each witness is the counterexample the seed-0 campaign (results/ifc-seed0.jsonl) found for that
-# mutation, shrunk (--shrink, the workload's shrinker shrinkVariation), in the (arg1) form:
-# bespoke's (typeBased finds none). The four mutants that only strengthen a side condition
+# Each witness is the counterexample a seed-0 campaign found for that mutation, shrunk (--shrink,
+# the workload's shrinker shrinkVariation), in the (arg1) form: bespoke's (results/ifc-seed0.jsonl),
+# or basaltVariationSized's (results/ifc-basalt-seed0.jsonl) where that one is shorter (see each
+# witness's note); typeBased finds none. The four mutants that only strengthen a side condition
 # cannot fail SSNI_smart and are inactive.
 
 [[tasks]]
@@ -157,7 +158,7 @@ how_triggered = "The new PC label is BOT instead of LabPC: it drops the PC label
 [[tasks]]
 mutations = ["OpBCall_1"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BCall 1 0 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.M1), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BCall 1 0 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.M1)) (IFC.Label.M1), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BCall 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.BCall 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -205,7 +206,7 @@ how_triggered = "The result label is LabPC instead of Lab2 ⊔ LabPC: it drops t
 [[tasks]]
 mutations = ["OpBCall_4"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BCall 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint (-1)) (IFC.Label.M2), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BCall 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BCall 1 0 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.BCall 1 0 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -237,7 +238,7 @@ how_triggered = "The new PC label is Lab1 instead of Lab1 ⊔ LabPC: it drops th
 [[tasks]]
 mutations = ["OpBCall_6"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BCall 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint (-1)) (IFC.Label.M2), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BCall 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BCall 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BCall 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 1) (IFC.Label.M1), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -269,7 +270,7 @@ how_triggered = "The side condition is TRUE instead of Lab1 ⊔ LabPC ⊑ Lab2 �
 [[tasks]]
 mutations = ["OpBRet_2"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 1) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M2))) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M2)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -301,7 +302,7 @@ how_triggered = "The side condition is Lab1 ⊑ Lab3 instead of Lab1 ⊔ LabPC �
 [[tasks]]
 mutations = ["OpBRet_4"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 1) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M2))) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M2)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -317,7 +318,7 @@ how_triggered = "The side condition is Lab1 ⊑ Lab2 ⊔ Lab3 instead of Lab1 �
 [[tasks]]
 mutations = ["OpBRet_5"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -333,7 +334,7 @@ how_triggered = "The side condition is LabPC ⊑ Lab2 instead of Lab1 ⊔ LabPC 
 [[tasks]]
 mutations = ["OpBRet_6"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -349,7 +350,7 @@ how_triggered = "The side condition is LabPC ⊑ Lab3 instead of Lab1 ⊔ LabPC 
 [[tasks]]
 mutations = ["OpBRet_7"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BRet] { this := [] } (IFC.Stack.ST [IFC.StackFrame.SF (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] 0 (IFC.Label.L)]) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -445,7 +446,7 @@ how_triggered = "The new PC label is BOT instead of LabPC: it drops the PC label
 [[tasks]]
 mutations = ["OpNop_1"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Nop] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M2))) (IFC.SState.St [IFC.Instr.Nop] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M2)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Nop, IFC.Instr.Nop] { this := [] } (IFC.Stack.ST []) [] (IFC.Ptr_atom.PAtm 1 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.Nop, IFC.Instr.Nop] { this := [] } (IFC.Stack.ST []) [] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -493,7 +494,7 @@ how_triggered = "The result label is BOT instead of Lab1 ⊔ Lab2: it drops the 
 [[tasks]]
 mutations = ["OpBinOp_2"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BinOp (IFC.BinOpT.BAdd) 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint (-1)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BinOp (IFC.BinOpT.BAdd) 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BinOp (IFC.BinOpT.BAdd) 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.BinOp (IFC.BinOpT.BAdd) 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 1) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -525,7 +526,7 @@ how_triggered = "The result label is Lab2 instead of Lab1 ⊔ Lab2: it drops the
 [[tasks]]
 mutations = ["OpBinOp_4"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BinOp (IFC.BinOpT.BAdd) 0 0 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.BinOp (IFC.BinOpT.BAdd) 0 0 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.BinOp (IFC.BinOpT.BAdd) 0 0 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.BinOp (IFC.BinOpT.BAdd) 0 0 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -653,7 +654,7 @@ how_triggered = "The result label is BOT instead of Lab3: it drops the loaded at
 [[tasks]]
 mutations = ["OpLoad_2"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Load 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.Load 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 1)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Load 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.M1) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.Load 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.M1) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -669,7 +670,7 @@ how_triggered = "The new PC label is BOT instead of LabPC ⊔ Lab1 ⊔ Lab2: it 
 [[tasks]]
 mutations = ["OpLoad_3"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Load 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.Load 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 1)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Load 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.M2) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.Load 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.M2) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -733,7 +734,7 @@ how_triggered = "The side condition is Lab1 ⊑ Lab2 instead of Lab1 ⊔ LabPC �
 [[tasks]]
 mutations = ["OpStore_3"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Store 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)], IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.Store 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)], IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (1, IFC.Label.L) 0)) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Store 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.Store 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 1)) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -781,7 +782,7 @@ how_triggered = "The new PC label is BOT instead of LabPC: it drops the PC label
 [[tasks]]
 mutations = ["OpWrite_1"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)], IFC.memframe.Fr (IFC.Label.M1) []])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)], IFC.memframe.Fr (IFC.Label.M1) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.M2)) (IFC.Label.H)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (1, IFC.Label.L) 0)) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M2))) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M2)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -845,7 +846,7 @@ how_triggered = "The side condition is LabPC ⊔ Lab1 ⊑ Lab2 ⊔ Lab4 instead 
 [[tasks]]
 mutations = ["OpWrite_5"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Write 0 1] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)], IFC.memframe.Fr (IFC.Label.M1) []])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M1), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.Write 0 1] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)], IFC.memframe.Fr (IFC.Label.M1) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.M2)) (IFC.Label.H)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (1, IFC.Label.L) 0)) (IFC.Label.M1), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Write 1 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.Write 1 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -861,7 +862,7 @@ how_triggered = "The side condition is Lab3 ⊑ Lab2 instead of LabPC ⊔ Lab1 �
 [[tasks]]
 mutations = ["OpWrite_6"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Write 0 1] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)], IFC.memframe.Fr (IFC.Label.M1) []])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M1), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.Write 0 1] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)], IFC.memframe.Fr (IFC.Label.M1) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.M2)) (IFC.Label.H)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (1, IFC.Label.L) 0)) (IFC.Label.M1), IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -877,7 +878,7 @@ how_triggered = "The side condition is Lab3 ⊑ Lab4 instead of LabPC ⊔ Lab1 �
 [[tasks]]
 mutations = ["OpWrite_7"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Write 0 1] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)], IFC.memframe.Fr (IFC.Label.M1) []])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M1), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.Write 0 1] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.L)) (IFC.Label.L)], IFC.memframe.Fr (IFC.Label.M1) [IFC.Atom.Atm (IFC.Value.Vlab (IFC.Label.M2)) (IFC.Label.H)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (1, IFC.Label.L) 0)) (IFC.Label.M1), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.L) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -941,7 +942,7 @@ how_triggered = "The result label is BOT instead of Lab4: it drops the overwritt
 [[tasks]]
 mutations = ["OpWrite_11"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.M1) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.M1) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.H) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.Write 0 0] { this := [(IFC.Label.L, [IFC.memframe.Fr (IFC.Label.H) [IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)]])] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -1037,7 +1038,7 @@ how_triggered = "The result label is BOT instead of Lab1 ⊔ Lab2: it drops the 
 [[tasks]]
 mutations = ["OpPSetOff_2"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.PSetOff 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.PSetOff 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint (-1)) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.PSetOff 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L))) (IFC.SState.St [IFC.Instr.PSetOff 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 1) (IFC.Label.M2)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.L)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
@@ -1069,7 +1070,7 @@ how_triggered = "The result label is Lab2 instead of Lab1 ⊔ Lab2: it drops the
 [[tasks]]
 mutations = ["OpPSetOff_4"]
 tasks = [
-  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.PSetOff 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1))) (IFC.SState.St [IFC.Instr.PSetOff 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint (-1)) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M1)))))", note = "bespoke, seed 0, shrunk (shrinkVariation)" }] },
+  { property = "SSNI_smart", witnesses = [{ input = "((IFC.Variation.Var (IFC.Label.L) (IFC.SState.St [IFC.Instr.PSetOff 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.M1)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M2))) (IFC.SState.St [IFC.Instr.PSetOff 0 1 0] { this := [] } (IFC.Stack.ST []) [IFC.Atom.Atm (IFC.Value.Vptr (IFC.Pointer.Ptr (0, IFC.Label.L) 0)) (IFC.Label.L), IFC.Atom.Atm (IFC.Value.Vint 0) (IFC.Label.L)] (IFC.Ptr_atom.PAtm 0 (IFC.Label.M2)))))", note = "basaltVariationSized, seed 0, shrunk (shrinkVariation)" }] },
 ]
 
 [tasks.injection]
